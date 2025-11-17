@@ -28,8 +28,14 @@ public class BookController implements BookDocumentation {
     }
 
     @GetMapping("/get-by-id/{id}")
-    public ResponseEntity<BookResponseDto> findById (@PathVariable String id) {
+    public ResponseEntity<BookResponseDto> findById(@PathVariable String id) {
         Book book = service.findById(id);
+        return ResponseEntity.ok(BookMapper.toDto(book));
+    }
+
+    @GetMapping("/get-by-isbn/{isbn}")
+    public ResponseEntity<BookResponseDto> findByIsbn(@PathVariable String isbn) {
+        Book book = service.findByIsbn(isbn);
         return ResponseEntity.ok(BookMapper.toDto(book));
     }
 

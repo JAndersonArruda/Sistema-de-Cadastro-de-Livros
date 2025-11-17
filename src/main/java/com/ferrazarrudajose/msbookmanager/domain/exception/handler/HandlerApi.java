@@ -1,5 +1,6 @@
 package com.ferrazarrudajose.msbookmanager.domain.exception.handler;
 
+import com.ferrazarrudajose.msbookmanager.domain.exception.BookAlreadyExistsException;
 import com.ferrazarrudajose.msbookmanager.domain.exception.BookNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,11 @@ public class HandlerApi {
     @ExceptionHandler(BookNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleEventNotFoundException(BookNotFoundException e) {
         return buildError(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(BookAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleBookAlreadyExistsException(BookAlreadyExistsException e) {
+        return buildError(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class) // fallback / to not map errors

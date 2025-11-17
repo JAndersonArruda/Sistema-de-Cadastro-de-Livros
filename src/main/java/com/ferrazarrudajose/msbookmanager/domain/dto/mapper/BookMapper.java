@@ -5,28 +5,27 @@ import com.ferrazarrudajose.msbookmanager.domain.dto.request.BookUpdateDto;
 import com.ferrazarrudajose.msbookmanager.domain.dto.response.BookResponseDto;
 import com.ferrazarrudajose.msbookmanager.domain.model.Book;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 
 import java.util.List;
 
 public class BookMapper {
 
+    private static final ModelMapper mapper = new ModelMapper();
+
     public static Book toBook(BookRequestDto bookDto) {
-        ModelMapper mapper = new ModelMapper();
         return mapper.map(bookDto, Book.class);
     }
 
     public static Book toUpdateBook(BookUpdateDto updateDto) {
-        ModelMapper mapper = new ModelMapper();
         return mapper.map(updateDto, Book.class);
     }
 
     public static BookResponseDto toDto(Book book) {
-        ModelMapper mapper = new ModelMapper();
         return mapper.map(book, BookResponseDto.class);
     }
 
     public static List<BookResponseDto> toListBooks(List<Book> books) {
-        ModelMapper mapper = new ModelMapper();
         return books.stream()
                 .map(book -> mapper.map(book, BookResponseDto.class))
                 .toList();

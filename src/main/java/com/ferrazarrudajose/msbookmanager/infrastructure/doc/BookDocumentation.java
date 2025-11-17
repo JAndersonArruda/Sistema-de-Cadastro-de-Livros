@@ -6,10 +6,7 @@ import com.ferrazarrudajose.msbookmanager.domain.dto.response.BookResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.*;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
-@Tag(name = "Books", description = "Operation related to books")
+@Tag(name = "Books", description = "Operations related to books")
 public interface BookDocumentation {
 
     @Operation(
@@ -34,28 +31,30 @@ public interface BookDocumentation {
                                     )
                             )
                     ),
-//                    @ApiResponse(
-//                            responseCode = "500",
-//                            description = "Internal server error",
-//                            content = @Content(
-//                                    mediaType = "application/json",
-//                                    schema = @Schema(implementation = InternalErrorServer.class),
-//                                    examples = @ExampleObject(
-//                                            value = """
-//                                                    {
-//                                                        "message": ""Unexpected server error",
-//                                                        "traceId": "e123abc456"
-//                                                    }
-//                                                    """
-//                                    )
-//                            )
-//                    )
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Unexpected internal server error",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
+                                            value = """
+                                                    {
+                                                        "status": 500,
+                                                        "message": "Unexpected server error",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             }
     )
     ResponseEntity<List<BookResponseDto>> findAll();
 
+
     @Operation(
-            summary = "Retrieve book by id",
+            summary = "Retrieve book by ID",
             description = "Returns the book corresponding to the specified ID",
             responses = {
                     @ApiResponse(
@@ -66,43 +65,71 @@ public interface BookDocumentation {
                                     schema = @Schema(implementation = BookResponseDto.class)
                             )
                     ),
-//                    @ApiResponse(
-//                            responseCode = "404",
-//                            description = "Book not found",
-//                            content = @Content(
-//                                    mediaType = "application/json",
-//                                    schema = @Schema(implementation = NotFoundError.class),
-//                                    examples = @ExampleObject(
-//                                            name = "Book not found",
-//                                            value = """
-//                                                   {
-//                                                        "message": "Book with ID e123abc456 was not found.",
-//                                                        "resourceId": "e123abc456"
-//                                                   }
-//                                                   """
-//                                    )
-//                            )
-//                    )
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Book not found",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
+                                            value = """
+                                                    {
+                                                        "status": 404,
+                                                        "message": "Book with ID 8f2a92b1c9d04c7e8c2f was not found.",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             }
     )
     ResponseEntity<BookResponseDto> findById(String id);
 
+
+    @Operation(
+            summary = "Retrieve book by ISBN",
+            description = "Returns the book corresponding to the specified ISBN",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Book retrieved successfully",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = BookResponseDto.class)
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Book not found",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
+                                            value = """
+                                                    {
+                                                        "status": 404,
+                                                        "message": "Book with ISBN 9780134685991 was not found.",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
+            }
+    )
+    ResponseEntity<BookResponseDto> findByIsbn(String isbn);
+
+
     @Operation(
             summary = "Create a new book",
-            description = "Creates and returns newly registered book.",
+            description = "Creates and returns a newly registered book.",
             requestBody = @RequestBody(
                     required = true,
                     description = "Book data to be created",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = BookRequestDto.class),
-                            examples = @ExampleObject(
-                                    name = "Create book example",
-                                    value = """
-                                            {
-                                            }
-                                            """
-                            )
+                            schema = @Schema(implementation = BookRequestDto.class)
                     )
             ),
             responses = {
@@ -111,11 +138,38 @@ public interface BookDocumentation {
                             description = "Book created successfully",
                             content = @Content(
                                     mediaType = "application/json",
-                                    schema = @Schema(implementation = BookResponseDto.class),
+                                    schema = @Schema(implementation = BookResponseDto.class)
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Book already exists",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
                                     examples = @ExampleObject(
-                                            name = "Create book example",
                                             value = """
                                                     {
+                                                        "status": 409,
+                                                        "message": "A book with this ISBN already exists: 9780134685991",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
+                                                    }
+                                                    """
+                                    )
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid input data",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
+                                            value = """
+                                                    {
+                                                        "status": 400,
+                                                        "message": "Invalid field value",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
                                                     }
                                                     """
                                     )
@@ -125,9 +179,10 @@ public interface BookDocumentation {
     )
     ResponseEntity<BookResponseDto> save(BookRequestDto bookRequest);
 
+
     @Operation(
-            summary = "Updates books by ID",
-            description = "Updates and returns the event corresponding to the specified ID.",
+            summary = "Update book by ID",
+            description = "Updates and returns the book corresponding to the specified ID.",
             parameters = {
                     @Parameter(
                             name = "id",
@@ -138,17 +193,10 @@ public interface BookDocumentation {
             },
             requestBody = @RequestBody(
                     required = true,
-                    description = "Update book data",
+                    description = "Updated book data",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = BookRequestDto.class),
-                            examples = @ExampleObject(
-                                    name = "Update book example",
-                                    value = """
-                                            {
-                                            }
-                                            """
-                            )
+                            schema = @Schema(implementation = BookUpdateDto.class)
                     )
             ),
             responses = {
@@ -157,41 +205,42 @@ public interface BookDocumentation {
                             description = "Book updated successfully",
                             content = @Content(
                                     mediaType = "application/json",
-                                    schema = @Schema(implementation = BookResponseDto.class),
-                                    examples =  @ExampleObject(
-                                            name = "Update book example",
+                                    schema = @Schema(implementation = BookResponseDto.class)
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Book not found",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
                                             value = """
                                                     {
+                                                        "status": 404,
+                                                        "message": "Book with ID 8f2a92b1c9d04c7e8c2f was not found.",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
                                                     }
                                                     """
                                     )
                             )
                     ),
-//                    @ApiResponse(
-//                            responseCode = "400",
-//                            description = "Invalid input data",
-//                            content = @Content(
-//                                    mediaType = "application/json",
-//                                    schema = @Schema(implementation = BadRequestError.class),
-//                                    examples = @ExampleObject(
-//                                            name = "Bad Request Example",
-//                                            value = """
-//                                                    {
-//                                                      "message": "Invalid field value",
-//                                                      "field": "cep",
-//                                                      "rejectedValue": "00000"
-//                                                    }
-//                                                    """
-//                                    )
-//                            )
-//                    )
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid update data",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class)
+                            )
+                    )
             }
     )
     ResponseEntity<BookResponseDto> update(String id, BookUpdateDto updateDto);
 
+
     @Operation(
-            summary = "Delete book by id",
-            description = "Delete the event corresponding to the specified ID.",
+            summary = "Delete book by ID",
+            description = "Deletes the book corresponding to the specified ID.",
             parameters = {
                     @Parameter(
                             name = "id",
@@ -201,9 +250,23 @@ public interface BookDocumentation {
                     )
             },
             responses = {
+                    @ApiResponse(responseCode = "200", description = "Book deleted successfully"),
                     @ApiResponse(
-                            responseCode = "200",
-                            description = "Book Deleted successfully"
+                            responseCode = "404",
+                            description = "Book not found",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(
+                                            value = """
+                                                    {
+                                                        "status": 404,
+                                                        "message": "Book with ID 8f2a92b1c9d04c7e8c2f was not found.",
+                                                        "timestamp": "2025-01-17T10:45:32Z"
+                                                    }
+                                                    """
+                                    )
+                            )
                     )
             }
     )

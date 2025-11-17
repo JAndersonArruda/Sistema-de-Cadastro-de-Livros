@@ -47,7 +47,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnAllBooks() throws Exception {
+    void shouldReturn_200_WhenFindingAllBooks() throws Exception {
         Mockito.when(service.findAll()).thenReturn(List.of());
 
         mockMvc.perform(get("/api/books/get-all"))
@@ -55,7 +55,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnBookById() throws Exception {
+    void shouldReturn_200_WhenFindingBookById() throws Exception {
         Mockito.when(service.findById("1")).thenReturn(new Book(
                 "1", "Clean Code", "Robert Martin", "9780134685991", 2008, 10
         ));
@@ -65,7 +65,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnNotFound_WhenIdDoesNotExist() throws Exception {
+    void shouldReturn_404_WhenBookIdDoesNotExist() throws Exception {
         Mockito.when(service.findById("1"))
                 .thenThrow(new BookNotFoundException("ID: 1"));
 
@@ -74,7 +74,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldCreateBook() throws Exception {
+    void shouldReturn_201_WhenCreatingBookSuccessfully() throws Exception {
         BookRequestDto request = new BookRequestDto(
                 "Clean Code", "Robert Martin", "9780134685991", 2008, 10
         );
@@ -98,7 +98,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnConflict_WhenIsbnAlreadyExists() throws Exception {
+    void shouldReturn_409_WhenIsbnAlreadyExists() throws Exception {
         BookRequestDto request = new BookRequestDto(
                 "Clean Code", "Robert Martin", "9780134685991", 2008, 10
         );
@@ -113,7 +113,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldUpdateBook() throws Exception {
+    void shouldReturn_200_WhenUpdatingBookSuccessfully() throws Exception {
         BookUpdateDto update = new BookUpdateDto(
                 "Clean Coder", "Robert Martin", "9780137081073", 2011, 5
         );
@@ -131,7 +131,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnNotFound_WhenUpdatingNonExistingBook() throws Exception {
+    void shouldReturn_404_WhenUpdatingNonExistingBook() throws Exception {
         BookUpdateDto update = new BookUpdateDto(
                 "Title", "Author", "123", 2020, 5
         );
@@ -146,7 +146,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldDeleteBook() throws Exception {
+    void shouldReturn_204_WhenDeletingBookSuccessfully() throws Exception {
         Mockito.doNothing().when(service).delete("1");
 
         mockMvc.perform(delete("/api/books/delete/1"))
@@ -154,7 +154,7 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReturnNotFound_WhenDeletingNonExistingBook() throws Exception {
+    void shouldReturn_404_WhenDeletingNonExistingBook() throws Exception {
         Mockito.doThrow(new BookNotFoundException("ID: 1"))
                 .when(service).delete("1");
 

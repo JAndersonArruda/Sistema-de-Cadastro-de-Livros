@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: ms-book-manager
+
+server:
+  port: ${PORT:8080}
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/swagger-ui.html

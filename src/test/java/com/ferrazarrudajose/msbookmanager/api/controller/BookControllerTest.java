@@ -82,12 +82,12 @@ class BookControllerTest {
         BookResponseDto response = mockResponse();
 
         Mockito.when(service.save(any())).thenReturn(new Book(
-                response.id(),
-                response.title(),
-                response.author(),
-                response.isbn(),
-                response.publicationYear(),
-                response.stockQuantity()
+                response.getId(),
+                response.getTitle(),
+                response.getAuthor(),
+                response.getIsbn(),
+                response.getPublicationYear(),
+                response.getStockQuantity()
         ));
 
         mockMvc.perform(post("/api/books/create")

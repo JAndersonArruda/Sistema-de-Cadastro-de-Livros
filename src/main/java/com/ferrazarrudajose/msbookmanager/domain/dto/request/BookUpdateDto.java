@@ -1,9 +1,18 @@
 package com.ferrazarrudajose.msbookmanager.domain.dto.request;
 
-public record BookUpdateDto(
-        String title,
-        String author,
-        String isbn,
-        Integer publicationYear,
-        Integer stockQuantity
-) {}
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class BookUpdateDto {
+
+    private String title;
+    private String author;
+    private String isbn;
+    private Integer publicationYear;
+    private Integer stockQuantity;
+}
